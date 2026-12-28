@@ -1,0 +1,15 @@
+# build output
+build/
+*.dll
+
+# never commit game files
+*.exe
+*.zip
+*.gfx
+*.luac
+assets/
+extracted/
+decompiled/
+
+# local logs
+*.log

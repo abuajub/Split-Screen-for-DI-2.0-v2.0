@@ -1,0 +1,64 @@
+# Publishes a release when a pull request is merged into main. The branch prefix decides the version:
+#   fix/ or hotfix/ -> x.y.Z+1    feat/ -> x.Y+1.0    major/ -> X+1.0.0    chore/ and others -> no release
+# A release can also be published by hand: Actions > Release > Run workflow.
+name: Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to publish, for example 2.0.0"
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release # one at a time, so two merges never compute the same version
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write # creates the tag and the release
+      pull-requests: read # finds the merged pull request
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Decide the version
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MANUAL: ${{ inputs.version }}
+        run: bash .github/scripts/plan-release.sh
+
+      - name: Install the compiler
+        if: steps.plan.outputs.version != ''
+        run: sudo apt-get update -q && sudo apt-get install -qy g++-mingw-w64-i686
+
+      - name: Build
+        if: steps.plan.outputs.version != ''
+        env:
+          VERSION: ${{ steps.plan.outputs.version }}
+        run: |
+          sh build.sh
+          bash .github/scripts/check-dll.sh
+
+      - name: Publish
+        if: steps.plan.outputs.version != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.plan.outputs.version }}
+          PR_BODY: ${{ steps.plan.outputs.body_file }}
+        run: |
+          bash .github/scripts/release-notes.sh "$VERSION" build/xinput9_1_0.dll "$PR_BODY" > "$RUNNER_TEMP/notes.md"
+          gh release create "v$VERSION" build/xinput9_1_0.dll \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "v$VERSION" --notes-file "$RUNNER_TEMP/notes.md"

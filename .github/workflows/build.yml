@@ -1,0 +1,47 @@
+# Builds the DLL for every pull request, so it can be tested in the game before merging.
+# chore/ branches (documentation, housekeeping) are skipped.
+name: Build
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    if: ${{ !startsWith(github.head_ref, 'chore/') }}
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # tags are needed to compute the version
+          persist-credentials: false
+
+      - name: Install the compiler
+        run: sudo apt-get update -q && sudo apt-get install -qy g++-mingw-w64-i686
+
+      - name: Build
+        env:
+          BRANCH: ${{ github.head_ref }} # untrusted text: only used through the environment
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          next=$(bash .github/scripts/next-version.sh "$BRANCH" || true)
+          VERSION="${next:-dev}-pr$PR" sh build.sh
+          bash .github/scripts/check-dll.sh
+          if [ -n "$next" ]; then
+            echo "Merging this pull request releases **v$next**." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Merging this pull request does **not** publish a release." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: xinput9_1_0
+          path: build/xinput9_1_0.dll
+          if-no-files-found: error
