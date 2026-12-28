@@ -1,14 +1,13 @@
 <a id="english"></a>
 
-**English** · [Português](#portugues)
+**English** · [Русский](#russian) · [Português](#portugues)
 
 # Disney Infinity 2.0 Gold Edition — Split-screen Mod
 
 Brings **local split-screen multiplayer (2 players)** back to the PC (Steam) version of Disney Infinity 2.0 Gold Edition,
 just like it worked on consoles, in both the **Toy Box** and the **Play Sets**.
 
-The split-screen code never left the PC executable: it was only missing a way to be activated. The mod is a single DLL that
-reconnects those paths in memory, **without changing any game file**.
+The split-screen code is still in the PC executable. The mod activates it in memory without changing any game files.
 
 > Fan project, not affiliated with Disney, Disney Interactive or Avalanche Software.
 > This repository does not contain or distribute any game files.
@@ -38,25 +37,16 @@ reconnects those paths in memory, **without changing any game file**.
 
 - **Disney Infinity 2.0 Gold Edition (Steam)**, current version. The DLL checks the executable before applying any change
   (see [Compatibility](#compatibility)).
-- **Two XInput-compatible controllers** (Xbox 360 / Xbox One / Series, or any controller recognized as an Xbox one).
-  P1 can also play with the keyboard.
+- **Two XInput-compatible controllers**, or **a keyboard and mouse plus one XInput-compatible controller**.
 
 ## Installation
 
-1. Download **`dinput8.dll`** and **`SplitScreen.dll`** from the latest version in
-   **[Releases](https://github.com/abuajub/Split-Screen-for-DI-2.0-v2.0/releases/tag/v2)**.
+1. Download [dinput8.dll][dinput8-download] and [SplitScreen.dll][splitscreen-download] from [release v2][release-v2].
 2. Open the game folder: in Steam, right-click *Disney Infinity 2.0 Gold Edition* → **Manage → Browse local files**.
    It is the folder that contains `DisneyInfinity2.exe`
    (usually `C:\Program Files (x86)\Steam\steamapps\common\Disney Infinity 2.0 Gold Edition`).
-3. Copy **`dinput8.dll`** and **`SplitScreen.dll`** into that folder, next to `DisneyInfinity2.exe`.
-   If there is already one from an older version of the mod, replace it.
-4. Start the game from Steam as usual.
-
-That's it. There is no installer and no game file to replace.
-
-To run the mod as `SplitScreen.dll`, run `LOADER=directinput sh build.sh` and copy the generated
-`SplitScreen.dll` and `dinput8.dll` next to `DisneyInfinity2.exe`. Remove the old mod's `xinput9_1_0.dll`, if present.
-This installation needs the `dinput8.dll` filename, which other mod loaders may already use.
+3. Copy both DLLs into that folder, next to `DisneyInfinity2.exe`.
+4. Launch the game from Steam and load a world.
 
 ### Uninstalling
 
@@ -68,7 +58,7 @@ Your saves are never affected.
 | Action | How |
 |--------|-----|
 | P1 | Keyboard and/or the **first** controller you connect |
-| P2 joins | With a level loaded, **START** on another controller (2nd, 3rd or 4th) |
+| P2 joins with two controllers | Once P1 can move in a loaded world, press **START** on the second controller |
 | P2 changes character | P2's pause menu → **My Collection** |
 | P2 leaves | P2's pause menu → **Drop Out** |
 | P2 comes back | **START** again |
@@ -87,11 +77,16 @@ Use **Settings → Select Language** from the main menu to change the game langu
 
 ### Keyboard and mouse plus one controller
 
-Copy `splitscreen_input.ini` next to the mod DLL. P1 uses the XInput controller until you hold **START** for one second in a loaded level. P2 then joins with the controller and P1 uses the keyboard and mouse. The controller returns to P1 when P2 drops out.
+Before launching the game, save [splitscreen_input.ini][input-config] next to the DLLs. P1 uses the controller until you hold
+**START** for about one second in a loaded world. P2 then joins with the controller and P1 uses the keyboard and mouse.
+The controller returns to P1 when P2 drops out.
 
-Set `ShareSingleGamepad=0` and restart the game to use the standard controller assignments above.
-The DirectInput build can use the 32-bit x360ce DLL. Name it `xinput9_1_0.dll` and place it next to `DisneyInfinity2.exe`.
-It uses Windows XInput when the optional DLL is absent. The standard build always uses Windows XInput.
+To switch to two controllers, set `ShareSingleGamepad=0` in `splitscreen_input.ini` and restart the game.
+
+### Controllers that need x360ce
+
+If your controller needs an emulator, configure it with [x360ce 3.x (32-bit)][x360ce]. The x360ce DLL must be named
+`xinput9_1_0.dll` and placed next to `DisneyInfinity2.exe`. Release v2 uses Windows XInput when that DLL is absent.
 
 ### Split-screen performance
 
@@ -118,7 +113,6 @@ in the stack.
 - The **first time they join**, P2 gets a message with **Drop out** and the option to open the collection and pick a character.
   After that, they return directly with the **last character they used** (until the game is closed).
 - P2 appears at the level's spawn point (not necessarily next to P1).
-- With **a single controller** connected, it belongs to P1 (together with the keyboard). P2 needs a second controller.
 - If P2 is playing when you change worlds or enter a Play Set, they load in with you, already in split screen.
   If P2 chose **Drop Out**, they only come back with START.
 
@@ -135,7 +129,7 @@ in the stack.
 ## Troubleshooting
 
 - **Nothing happens / the mod does not seem to load**: check the filenames in the same folder as `DisneyInfinity2.exe`.
-  The XInput build uses `xinput9_1_0.dll`. The DirectInput build uses `SplitScreen.dll` and `dinput8.dll`.
+  Release v2 uses `SplitScreen.dll` and `dinput8.dll`.
   After starting the game, a file named **`splitscreen_mod.log`** should appear there.
 - **START on the 2nd controller does not bring P2 in**: the level must be fully loaded and P1 must already have a character.
   Check that Windows recognizes the controller as an Xbox (XInput) controller.
@@ -167,8 +161,8 @@ Useful for testing and bug reports (the square in the top left corner flashes in
 
 ## How it works (summary)
 
-The game imports `XINPUT9_1_0.dll` (controllers). The mod takes its place: it forwards controller calls to the real Windows DLL
-and, when loaded, installs hooks in the executable and in the game's Lua scripts:
+In release v2, `dinput8.dll` loads `SplitScreen.dll`. The mod reads controllers through XInput and installs hooks in the
+executable and the game's Lua scripts to enable local split-screen.
 
 - creates player 2 through the same internal path the game uses for local players, then creates the 2nd view and the avatar;
 - links the controller that pressed START to P2;
@@ -182,7 +176,7 @@ More in [`docs/architecture.md`](docs/architecture.md).
 
 | Document | Contents |
 |----------|----------|
-| [`CHANGELOG.md`](CHANGELOG.md) | What is in 1.0.0. Later versions are described in [Releases](https://github.com/LucasTameirao/DI2-split-screen-mod/releases) |
+| [`CHANGELOG.md`](CHANGELOG.md) | Upstream 1.0.0 changelog. See [release v2][release-v2] for this project's installation guide. |
 | [`docs/architecture.md`](docs/architecture.md) | How the mod is organized |
 
 ## Building from source
@@ -191,11 +185,13 @@ Requires **MinGW-w64 for x86 (32-bit)**, because the game is 32-bit.
 
 ```sh
 # Linux:   sudo apt install g++-mingw-w64-i686
-sh build.sh          # creates build/xinput9_1_0.dll
+LOADER=directinput sh build.sh    # creates build/dinput8.dll and build/SplitScreen.dll
 
 # Windows: MSYS2 -> pacman -S mingw-w64-i686-gcc, then in the "MSYS2 MINGW32" terminal:
-CXX=g++ sh build.sh
+CXX=g++ LOADER=directinput sh build.sh
 ```
+
+To build the standalone XInput variant (`build/xinput9_1_0.dll`), run the same command without `LOADER=directinput`.
 
 ## Contributing
 
@@ -232,15 +228,14 @@ docs/                   documentation
 
 <a id="portugues"></a>
 
-[English](#english) · **Português**
+[English](#english) · [Русский](#russian) · **Português**
 
 # Disney Infinity 2.0 Gold Edition — Split-screen Mod (Português)
 
 Traz de volta o **multiplayer local em tela dividida (2 jogadores)** para o Disney Infinity 2.0 Gold Edition de PC (Steam),
 do jeito que existia nos consoles — na **Toy Box** e nos **Play Sets**.
 
-O código de tela dividida nunca saiu do executável de PC: ele só ficou sem caminho para ser ativado. O mod é uma única DLL
-que reconecta esses caminhos em memória, **sem alterar nenhum arquivo do jogo**.
+O código de tela dividida continua no executável de PC. O mod o ativa em memória sem alterar os arquivos do jogo.
 
 > Projeto de fãs, sem relação com Disney, Disney Interactive ou Avalanche Software.
 > Este repositório não contém nem distribui arquivos do jogo.
@@ -271,25 +266,16 @@ que reconecta esses caminhos em memória, **sem alterar nenhum arquivo do jogo**
 
 - **Disney Infinity 2.0 Gold Edition (Steam)**, versão atual. A DLL confere o executável antes de aplicar qualquer
   alteração (veja [Compatibilidade](#compatibilidade)).
-- **Dois controles compatíveis com XInput** (Xbox 360 / Xbox One / Series, ou outro controle reconhecido como de Xbox).
-  O P1 também pode jogar no teclado.
+- **Dois controles compatíveis com XInput** ou **teclado e mouse com um controle compatível com XInput**.
 
 ## Instalação
 
-1. Baixe o arquivo **`xinput9_1_0.dll`** da versão mais recente em
-   **[Releases](https://github.com/LucasTameirao/DI2-split-screen-mod/releases)**.
+1. Baixe as duas DLLs da [versão v2][release-v2], [dinput8.dll][dinput8-download] e [SplitScreen.dll][splitscreen-download].
 2. Abra a pasta do jogo: na Steam, clique com o botão direito em *Disney Infinity 2.0 Gold Edition* →
    **Gerenciar → Ver arquivos locais**. É a pasta onde está o `DisneyInfinity2.exe`
    (normalmente `C:\Program Files (x86)\Steam\steamapps\common\Disney Infinity 2.0 Gold Edition`).
-3. Copie o **`xinput9_1_0.dll`** para essa pasta, ao lado do `DisneyInfinity2.exe`.
-   Se já existir um de uma versão anterior do mod, substitua.
-4. Abra o jogo normalmente pela Steam.
-
-Pronto. Não há instalador, nem arquivos do jogo a substituir.
-
-Para usar o mod como `SplitScreen.dll`, execute `LOADER=directinput sh build.sh` e copie os arquivos gerados
-`SplitScreen.dll` e `dinput8.dll` para a pasta do `DisneyInfinity2.exe`. Se houver um `xinput9_1_0.dll` do mod antigo,
-remova-o. Esta instalação usa o nome `dinput8.dll`, que também pode ser usado por outros carregadores de mods.
+3. Copie as duas DLLs para essa pasta, ao lado do `DisneyInfinity2.exe`.
+4. Abra o jogo pela Steam e carregue um mundo.
 
 ### Desinstalação
 
@@ -301,14 +287,23 @@ Seus saves não são afetados em nenhum momento.
 | Ação | Como |
 |------|------|
 | P1 | Teclado e/ou o **primeiro** controle que você ligar |
-| P2 entra | Com um mapa carregado, **START** em outro controle (2º, 3º ou 4º) |
+| P2 entra com dois controles | Com o mundo carregado e P1 já controlando o personagem, aperte **START** no segundo controle |
 | P2 troca de boneco | Pause do P2 → **Minha Coleção** |
 | P2 sai | Pause do P2 → **Abandonar** |
 | P2 volta | **START** de novo |
 
-A versão DirectInput pode usar a DLL de 32 bits do x360ce. Dê a ela o nome `xinput9_1_0.dll` e coloque-a na pasta do
-`DisneyInfinity2.exe`. Se essa DLL estiver ausente, a versão DirectInput usa o XInput do Windows. A versão padrão sempre usa
-o XInput do Windows.
+### Teclado e mouse com um controle
+
+Antes de iniciar o jogo, salve [splitscreen_input.ini][input-config] na pasta das DLLs. Com o mundo carregado, segure
+**START** por cerca de um segundo. O controle passa para P2 e P1 continua com teclado e mouse. Se P2 sair, o controle
+volta para P1.
+
+Para voltar a jogar com dois controles, defina `ShareSingleGamepad=0` em `splitscreen_input.ini` e reinicie o jogo.
+
+### Controles que precisam do x360ce
+
+Se o controle precisar de um emulador, configure-o no [x360ce 3.x (32 bits)][x360ce]. A DLL do x360ce deve se chamar
+`xinput9_1_0.dll` e ficar ao lado do `DisneyInfinity2.exe`. Sem essa DLL, a versão v2 usa o XInput do Windows.
 
 ### Controles e idioma
 
@@ -344,7 +339,6 @@ Sem nenhum disco marcado, **X** remove o disco destacado na faixa de baixo (se e
 - Na **primeira entrada**, o jogo mostra ao P2 um aviso com **Abandonar** e a opção de abrir a coleção para escolher o
   boneco. Nas entradas seguintes ele volta direto com o **último boneco que usou** (vale até fechar o jogo).
 - O P2 nasce no ponto de spawn da fase (não necessariamente ao lado do P1).
-- Com **um único controle** ligado, ele é do P1 (junto com o teclado). Para ter P2 é preciso um segundo controle.
 - Se o P2 estava jogando e vocês trocam de mundo / entram num Play Set, ele já carrega junto, com a tela dividida.
   Se ele tinha escolhido **Abandonar**, só volta com START.
 
@@ -361,7 +355,7 @@ Sem nenhum disco marcado, **X** remove o disco destacado na faixa de baixo (se e
 ## Solução de problemas
 
 - **Nada acontece / o mod não parece carregado**: confira os nomes dos arquivos na pasta do `DisneyInfinity2.exe`.
-  A versão XInput usa `xinput9_1_0.dll`. A versão DirectInput usa `SplitScreen.dll` e `dinput8.dll`.
+  A versão v2 usa `SplitScreen.dll` e `dinput8.dll`.
   Depois de abrir o jogo deve aparecer o arquivo **`splitscreen_mod.log`** nessa pasta.
 - **START do 2º controle não faz o P2 entrar**: o mapa precisa estar totalmente carregado e o P1 já com boneco. Confira
   no Windows se o controle é reconhecido como controle de Xbox (XInput).
@@ -393,8 +387,8 @@ Sem nenhum disco marcado, **X** remove o disco destacado na faixa de baixo (se e
 
 ## Como funciona (resumo)
 
-O jogo importa `XINPUT9_1_0.dll` (controles). O mod se passa por ela: repassa as chamadas de controle para a DLL real do
-Windows e, ao ser carregado, instala ganchos no executável e nos scripts Lua do jogo:
+Na versão v2, `dinput8.dll` carrega `SplitScreen.dll`. O mod lê os controles via XInput e instala ganchos no executável
+e nos scripts Lua do jogo para ativar a tela dividida local.
 
 - cria o jogador 2 pelo mesmo caminho interno que o jogo usa para criar jogadores locais, cria a 2ª tela e o avatar;
 - liga o controle que apertou START ao P2;
@@ -408,7 +402,7 @@ Mais em [`docs/architecture.md`](docs/architecture.md#portugues).
 
 | Documento | Conteúdo |
 |-----------|----------|
-| [`CHANGELOG.md`](CHANGELOG.md#portugues) | O que há na 1.0.0. As versões seguintes estão descritas em [Releases](https://github.com/LucasTameirao/DI2-split-screen-mod/releases) |
+| [`CHANGELOG.md`](CHANGELOG.md#portugues) | Histórico da versão 1.0.0 do projeto original. Veja a [versão v2][release-v2] para as instruções de instalação deste projeto. |
 | [`docs/architecture.md`](docs/architecture.md#portugues) | Como o mod é organizado |
 
 ## Compilar a partir do código
@@ -417,11 +411,13 @@ Requer **MinGW-w64 para x86 (32 bits)** — o jogo é 32 bits.
 
 ```sh
 # Linux:   sudo apt install g++-mingw-w64-i686
-sh build.sh          # gera build/xinput9_1_0.dll
+LOADER=directinput sh build.sh    # gera build/dinput8.dll e build/SplitScreen.dll
 
 # Windows: MSYS2 -> pacman -S mingw-w64-i686-gcc e, no terminal "MSYS2 MINGW32":
-CXX=g++ sh build.sh
+CXX=g++ LOADER=directinput sh build.sh
 ```
+
+Para compilar a variante XInput independente (`build/xinput9_1_0.dll`), execute o mesmo comando sem `LOADER=directinput`.
 
 ## Contribuir
 
@@ -453,3 +449,43 @@ docs/                   documentação
 - Desenvolvimento e testes: **Lucas Tameirão**, com código feito em conjunto com o Claude (Anthropic).
 - Distribuído sob a [licença MIT](LICENSE), que vale apenas para o código deste repositório.
 - Disney Infinity é marca da Disney. Este é um projeto de fãs, sem fins comerciais.
+
+---
+
+<a id="russian"></a>
+
+[English](#english) · **Русский** · [Português](#portugues)
+
+# Disney Infinity 2.0 Gold Edition — разделённый экран
+
+Мод добавляет игру вдвоём на одном ПК в **Disney Infinity 2.0 Gold Edition (Steam)**. Разделённый экран работает в Toy Box и Play Sets.
+
+## Установка
+
+1. Скачайте [dinput8.dll][dinput8-download] и [SplitScreen.dll][splitscreen-download] со [страницы релиза v2][release-v2].
+2. В Steam нажмите правой кнопкой на игру и выберите **Управление → Просмотреть локальные файлы**.
+3. Положите обе DLL в открывшуюся папку рядом с `DisneyInfinity2.exe`.
+4. Запустите игру и загрузите мир.
+
+## Как играть вдвоём
+
+**Два геймпада.** Когда первый игрок сможет управлять персонажем, нажмите **START** на втором геймпаде.
+
+**Клавиатура и мышь + один геймпад.** Перед запуском игры сохраните [splitscreen_input.ini][input-config] рядом с DLL.
+В загруженном мире удерживайте **START** на геймпаде около секунды. Геймпад перейдёт второму игроку, а первый продолжит
+играть на клавиатуре и мыши. Чтобы вернуться к двум геймпадам, задайте `ShareSingleGamepad=0` в INI-файле и перезапустите игру.
+
+В меню паузы второго игрока выберите **My Collection**, чтобы сменить персонажа, или **Drop Out**, чтобы вернуться к одиночной игре.
+
+## Настройки геймпадов и помощь
+
+- Если контроллеру нужен эмулятор, настройте его в [x360ce 3.x (32-bit)][x360ce]. Библиотека x360ce должна называться
+  `xinput9_1_0.dll` и лежать рядом с `DisneyInfinity2.exe`.
+- Если **START** не срабатывает, проверьте, загрузился ли мир и управляет ли первый игрок персонажем. Журнал мода
+  `splitscreen_mod.log` находится в папке игры.
+
+[release-v2]: https://github.com/abuajub/Split-Screen-for-DI-2.0-v2.0/releases/tag/v2
+[dinput8-download]: https://github.com/abuajub/Split-Screen-for-DI-2.0-v2.0/releases/download/v2/dinput8.dll
+[splitscreen-download]: https://github.com/abuajub/Split-Screen-for-DI-2.0-v2.0/releases/download/v2/SplitScreen.dll
+[input-config]: https://raw.githubusercontent.com/abuajub/Split-Screen-for-DI-2.0-v2.0/v2/splitscreen_input.ini
+[x360ce]: https://www.x360ce.com/#Version_3_Help
