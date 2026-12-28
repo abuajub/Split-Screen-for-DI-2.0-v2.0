@@ -86,7 +86,7 @@ Use **Settings → Select Language** from the main menu to change the game langu
 Copy `splitscreen_input.ini` next to the mod DLL. P1 uses the XInput controller until you hold **START** for one second in a loaded level. P2 then joins with the controller and P1 uses the keyboard and mouse. The controller returns to P1 when P2 drops out.
 
 Set `ShareSingleGamepad=0` and restart the game to use the standard controller assignments above.
-If the 32-bit x360ce `xinput1_3.dll` is next to the mod DLL, the mod loads it automatically. Otherwise it uses the Windows XInput library.
+The mod uses the XInput library built into Windows.
 
 ### Split-screen performance
 
@@ -296,7 +296,7 @@ Seus saves não são afetados em nenhum momento.
 | P2 sai | Pause do P2 → **Abandonar** |
 | P2 volta | **START** de novo |
 
-Se o `xinput1_3.dll` do x360ce de 32 bits estiver ao lado da DLL do mod, ele será carregado automaticamente. Caso contrário, o mod usa a biblioteca XInput do Windows.
+O mod usa a biblioteca XInput do Windows.
 
 ### Controles e idioma
 

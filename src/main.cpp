@@ -1654,7 +1654,6 @@ using SetStateFn = decltype(&XInputSetState);
 using GetCapsFn = decltype(&XInputGetCapabilities);
 static GetStateFn pGetState; static SetStateFn pSetState; static GetCapsFn pGetCaps;
 static volatile LONG g_physicalPad = XUSER_MAX_COUNT;
-static HINSTANCE g_modInstance;
 static INIT_ONCE g_xinputInit = INIT_ONCE_STATIC_INIT;
 
 static DWORD ReadPhysicalGamepad(XINPUT_STATE* state, bool findStart = false) {
@@ -1882,24 +1881,11 @@ static bool BindXInput(HMODULE library, const wchar_t* path) {
 }
 
 static BOOL CALLBACK LoadRealXInput(PINIT_ONCE, PVOID, PVOID*) {
-    constexpr wchar_t local[] = L"xinput1_3.dll";
-    constexpr wchar_t preferred[] = L"\\xinput9_1_0.dll";
-    constexpr wchar_t fallback[] = L"\\xinput1_3.dll";
+    constexpr wchar_t systemDll[] = L"\\xinput9_1_0.dll";
     wchar_t path[MAX_PATH];
-    const DWORD moduleLength = GetModuleFileNameW(g_modInstance, path, MAX_PATH);
-    if (moduleLength && moduleLength < MAX_PATH) {
-        wchar_t* name = wcsrchr(path, L'\\');
-        if (name && name + 1 - path <= MAX_PATH - _countof(local)) {
-            memcpy(name + 1, local, sizeof(local));
-            if (BindXInput(LoadLibraryExW(path, nullptr, LOAD_WITH_ALTERED_SEARCH_PATH), path)) return TRUE;
-        }
-    }
-
     const UINT length = GetSystemDirectoryW(path, MAX_PATH);
-    if (length && length <= MAX_PATH - _countof(preferred)) {
-        memcpy(path + length, preferred, sizeof(preferred));
-        if (BindXInput(LoadLibraryW(path), path)) return TRUE;
-        memcpy(path + length, fallback, sizeof(fallback));
+    if (length && length <= MAX_PATH - _countof(systemDll)) {
+        memcpy(path + length, systemDll, sizeof(systemDll));
         if (BindXInput(LoadLibraryW(path), path)) return TRUE;
     }
     Log("ERRO: nao achei a XInput do sistema");
@@ -2172,7 +2158,6 @@ extern "C" DWORD WINAPI XInputGetCapabilities(DWORD idx, DWORD flags, XINPUT_CAP
 // ================================================================ entry point
 BOOL WINAPI DllMain(HINSTANCE inst, DWORD reason, LPVOID) {
     if (reason == DLL_PROCESS_ATTACH) {
-        g_modInstance = inst;
         DisableThreadLibraryCalls(inst);
         InitializeCriticalSection(&g_logLock);
         char path[MAX_PATH];
