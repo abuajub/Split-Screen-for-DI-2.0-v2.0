@@ -1,0 +1,3 @@
+LIBRARY SplitScreen.dll
+EXPORTS
+    DirectInput8Create = ModDirectInput8Create@20

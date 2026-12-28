@@ -1881,11 +1881,23 @@ static bool BindXInput(HMODULE library, const wchar_t* path) {
 }
 
 static BOOL CALLBACK LoadRealXInput(PINIT_ONCE, PVOID, PVOID*) {
-    constexpr wchar_t systemDll[] = L"\\xinput9_1_0.dll";
+    constexpr wchar_t xinputDll[] = L"\\xinput9_1_0.dll";
     wchar_t path[MAX_PATH];
+#ifdef MOD_DIRECTINPUT_LOADER
+    // The game's imports already load the app-local XInput DLL when one is installed.
+    const DWORD exeLength = GetModuleFileNameW(nullptr, path, MAX_PATH);
+    if (exeLength && exeLength < MAX_PATH) {
+        wchar_t* name = wcsrchr(path, L'\\');
+        if (name && name - path <= MAX_PATH - _countof(xinputDll)) {
+            memcpy(name, xinputDll, sizeof(xinputDll));
+            HMODULE library = nullptr;
+            if (GetModuleHandleExW(0, path, &library) && BindXInput(library, path)) return TRUE;
+        }
+    }
+#endif
     const UINT length = GetSystemDirectoryW(path, MAX_PATH);
-    if (length && length <= MAX_PATH - _countof(systemDll)) {
-        memcpy(path + length, systemDll, sizeof(systemDll));
+    if (length && length <= MAX_PATH - _countof(xinputDll)) {
+        memcpy(path + length, xinputDll, sizeof(xinputDll));
         if (BindXInput(LoadLibraryW(path), path)) return TRUE;
     }
     Log("ERRO: nao achei a XInput do sistema");
@@ -2155,6 +2167,28 @@ extern "C" DWORD WINAPI XInputGetCapabilities(DWORD idx, DWORD flags, XINPUT_CAP
     return pGetCaps ? pGetCaps(idx, flags, caps) : ERROR_DEVICE_NOT_CONNECTED;
 }
 
+#ifdef MOD_DIRECTINPUT_LOADER
+using DirectInputCreateFn = HRESULT (WINAPI*)(HINSTANCE, DWORD, REFIID, LPVOID*, IUnknown*);
+
+extern "C" HRESULT WINAPI ModDirectInput8Create(HINSTANCE instance, DWORD version, REFIID iid,
+                                                  LPVOID* result, IUnknown* outer) {
+    static const auto create = []() -> DirectInputCreateFn {
+        constexpr wchar_t systemDll[] = L"\\dinput8.dll";
+        wchar_t path[MAX_PATH];
+        const UINT length = GetSystemDirectoryW(path, MAX_PATH);
+        if (!length || length > MAX_PATH - _countof(systemDll)) return nullptr;
+        memcpy(path + length, systemDll, sizeof(systemDll));
+
+        HMODULE library = LoadLibraryW(path);
+        if (!library) return nullptr;
+        const auto entry = (DirectInputCreateFn)GetProcAddress(library, "DirectInput8Create");
+        if (!entry) FreeLibrary(library);
+        return entry;
+    }();
+    return create ? create(instance, version, iid, result, outer) : E_FAIL;
+}
+#endif
+
 // ================================================================ entry point
 BOOL WINAPI DllMain(HINSTANCE inst, DWORD reason, LPVOID) {
     if (reason == DLL_PROCESS_ATTACH) {
@@ -2178,6 +2212,11 @@ BOOL WINAPI DllMain(HINSTANCE inst, DWORD reason, LPVOID) {
         InstallP2InputHooks();
         if (haveConfigPath) settings::Install(configPath);
         HookIAT(exe, "KERNEL32.dll", "GetProcAddress", (void*)&HookGetProcAddress, (void**)&g_realGetProcAddress);
+#ifdef MOD_DIRECTINPUT_LOADER
+        HookIAT(exe, "XINPUT9_1_0.dll", "XInputGetState", (void*)&XInputGetState, nullptr);
+        HookIAT(exe, "XINPUT9_1_0.dll", "XInputSetState", (void*)&XInputSetState, nullptr);
+        HookIAT(exe, "XINPUT9_1_0.dll", "XInputGetCapabilities", (void*)&XInputGetCapabilities, nullptr);
+#endif
         InstallFlowHooks();
         InstallLuaHooks();
         InstallCreatePlayerHook();

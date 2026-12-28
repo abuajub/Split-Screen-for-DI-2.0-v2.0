@@ -54,9 +54,13 @@ reconnects those paths in memory, **without changing any game file**.
 
 That's it. There is no installer and no game file to replace.
 
+To run the mod as `SplitScreen.dll`, run `LOADER=directinput sh build.sh` and copy the generated
+`SplitScreen.dll` and `dinput8.dll` next to `DisneyInfinity2.exe`. Remove the old mod's `xinput9_1_0.dll`, if present.
+This installation needs the `dinput8.dll` filename, which other mod loaders may already use.
+
 ### Uninstalling
 
-Delete `xinput9_1_0.dll` from the game folder. You can also delete `splitscreen_mod.log` (the mod's log).
+Delete the mod files you installed from the game folder. You can also delete `splitscreen_mod.log` (the mod's log).
 Your saves are never affected.
 
 ## How to play
@@ -86,7 +90,8 @@ Use **Settings → Select Language** from the main menu to change the game langu
 Copy `splitscreen_input.ini` next to the mod DLL. P1 uses the XInput controller until you hold **START** for one second in a loaded level. P2 then joins with the controller and P1 uses the keyboard and mouse. The controller returns to P1 when P2 drops out.
 
 Set `ShareSingleGamepad=0` and restart the game to use the standard controller assignments above.
-The mod uses the XInput library built into Windows.
+The DirectInput build can use the 32-bit x360ce DLL. Name it `xinput9_1_0.dll` and place it next to `DisneyInfinity2.exe`.
+It uses Windows XInput when the optional DLL is absent. The standard build always uses Windows XInput.
 
 ### Split-screen performance
 
@@ -129,8 +134,9 @@ in the stack.
 
 ## Troubleshooting
 
-- **Nothing happens / the mod does not seem to load**: check that the DLL is in the same folder as `DisneyInfinity2.exe` and
-  that its name is exactly `xinput9_1_0.dll`. After starting the game, a file named **`splitscreen_mod.log`** should appear there.
+- **Nothing happens / the mod does not seem to load**: check the filenames in the same folder as `DisneyInfinity2.exe`.
+  The XInput build uses `xinput9_1_0.dll`. The DirectInput build uses `SplitScreen.dll` and `dinput8.dll`.
+  After starting the game, a file named **`splitscreen_mod.log`** should appear there.
 - **START on the 2nd controller does not bring P2 in**: the level must be fully loaded and P1 must already have a character.
   Check that Windows recognizes the controller as an Xbox (XInput) controller.
 - **The log says `SKIP ... versao diferente do exe?`** ("different exe version?"): your executable is not the one the mod knows
@@ -281,9 +287,13 @@ que reconecta esses caminhos em memória, **sem alterar nenhum arquivo do jogo**
 
 Pronto. Não há instalador, nem arquivos do jogo a substituir.
 
+Para usar o mod como `SplitScreen.dll`, execute `LOADER=directinput sh build.sh` e copie os arquivos gerados
+`SplitScreen.dll` e `dinput8.dll` para a pasta do `DisneyInfinity2.exe`. Se houver um `xinput9_1_0.dll` do mod antigo,
+remova-o. Esta instalação usa o nome `dinput8.dll`, que também pode ser usado por outros carregadores de mods.
+
 ### Desinstalação
 
-Apague o `xinput9_1_0.dll` da pasta do jogo. Opcionalmente apague também o `splitscreen_mod.log` (o log do mod).
+Apague os arquivos do mod que você instalou na pasta do jogo. Opcionalmente apague também o `splitscreen_mod.log` (o log do mod).
 Seus saves não são afetados em nenhum momento.
 
 ## Como jogar
@@ -296,7 +306,9 @@ Seus saves não são afetados em nenhum momento.
 | P2 sai | Pause do P2 → **Abandonar** |
 | P2 volta | **START** de novo |
 
-O mod usa a biblioteca XInput do Windows.
+A versão DirectInput pode usar a DLL de 32 bits do x360ce. Dê a ela o nome `xinput9_1_0.dll` e coloque-a na pasta do
+`DisneyInfinity2.exe`. Se essa DLL estiver ausente, a versão DirectInput usa o XInput do Windows. A versão padrão sempre usa
+o XInput do Windows.
 
 ### Controles e idioma
 
@@ -348,8 +360,9 @@ Sem nenhum disco marcado, **X** remove o disco destacado na faixa de baixo (se e
 
 ## Solução de problemas
 
-- **Nada acontece / o mod não parece carregado**: confira se a DLL está na mesma pasta do `DisneyInfinity2.exe` e se o
-  nome é exatamente `xinput9_1_0.dll`. Depois de abrir o jogo deve aparecer o arquivo **`splitscreen_mod.log`** nessa pasta.
+- **Nada acontece / o mod não parece carregado**: confira os nomes dos arquivos na pasta do `DisneyInfinity2.exe`.
+  A versão XInput usa `xinput9_1_0.dll`. A versão DirectInput usa `SplitScreen.dll` e `dinput8.dll`.
+  Depois de abrir o jogo deve aparecer o arquivo **`splitscreen_mod.log`** nessa pasta.
 - **START do 2º controle não faz o P2 entrar**: o mapa precisa estar totalmente carregado e o P1 já com boneco. Confira
   no Windows se o controle é reconhecido como controle de Xbox (XInput).
 - **O log fala em `SKIP ... versao diferente do exe?`**: o executável é diferente do que o mod conhece (atualização da
