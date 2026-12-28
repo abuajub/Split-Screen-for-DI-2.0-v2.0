@@ -43,12 +43,12 @@ reconnects those paths in memory, **without changing any game file**.
 
 ## Installation
 
-1. Download **`dinput8.dll`** and **`SplitScreen.dll`** and  from the latest version in
+1. Download **`dinput8.dll`** and **`SplitScreen.dll`** from the latest version in
    **[Releases](https://github.com/abuajub/Split-Screen-for-DI-2.0-v2.0/releases/tag/v2)**.
 2. Open the game folder: in Steam, right-click *Disney Infinity 2.0 Gold Edition* → **Manage → Browse local files**.
    It is the folder that contains `DisneyInfinity2.exe`
    (usually `C:\Program Files (x86)\Steam\steamapps\common\Disney Infinity 2.0 Gold Edition`).
-3. Copy **`xinput9_1_0.dll`** into that folder, next to `DisneyInfinity2.exe`.
+3. Copy **`dinput8.dll`** and **`SplitScreen.dll`** into that folder, next to `DisneyInfinity2.exe`.
    If there is already one from an older version of the mod, replace it.
 4. Start the game from Steam as usual.
 
