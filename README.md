@@ -48,6 +48,12 @@ The split-screen code is still in the PC executable. The mod activates it in mem
 3. Copy both DLLs into that folder, next to `DisneyInfinity2.exe`.
 4. Launch the game from Steam and load a world.
 
+### With LiteralCrab 1.0.0
+
+Build with `LOADER=asi sh build.sh` and put `build/SplitScreen.asi` beside `LiteralCrab.asi`. This setup uses the 32-bit Ultimate ASI Loader as `dinput8.dll`. Keep the filenames so the loader starts LiteralCrab first. If you previously installed `SplitScreen.dll`, move it out of the game folder.
+
+Keep `[Mods] Enabled=1` in `LiteralCrab.ini` to load packages from `mods/<folder>/mod.ini`. Lua patches can run together. A LiteralCrab package that completely replaces a shared Lua script can override SplitScreen's changes to that script.
+
 ### Uninstalling
 
 Delete the mod files you installed from the game folder. You can also delete `splitscreen_mod.log` (the mod's log).
@@ -466,6 +472,12 @@ docs/                   documentação
 2. В Steam нажмите правой кнопкой на игру и выберите **Управление → Просмотреть локальные файлы**.
 3. Положите обе DLL в открывшуюся папку рядом с `DisneyInfinity2.exe`.
 4. Запустите игру и загрузите мир.
+
+### Вместе с LiteralCrab 1.0.0
+
+Соберите мод командой `LOADER=asi sh build.sh` и положите `build/SplitScreen.asi` рядом с `LiteralCrab.asi`. Для этой установки нужен 32-битный Ultimate ASI Loader в файле `dinput8.dll`. Сохраните имена файлов, чтобы загрузчик запускал LiteralCrab первым. Если ранее был установлен `SplitScreen.dll`, переместите его из папки игры.
+
+Для загрузки пакетов из `mods/<папка>/mod.ini` оставьте `[Mods] Enabled=1` в `LiteralCrab.ini`. Правки Lua могут работать вместе. Если пакет LiteralCrab целиком заменяет общий Lua-скрипт, его версия может перекрыть правки SplitScreen в этом скрипте.
 
 ## Как играть вдвоём
 

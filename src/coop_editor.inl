@@ -169,6 +169,38 @@ static int __cdecl LoadEditorLua(void* L, const char* contents, size_t size, con
     return loadLua(L, contents, size, chunk);
 }
 
+static LoadLua InstallLuaLoader() {
+    constexpr uint8_t expected[] = {0x83,0xec,0x08,0x8b,0x44,0x24,0x10};
+    constexpr uint8_t mask[] = {1,1,1,1,1,1,1};
+    auto* entry = At<uint8_t*>(game::kLuaLoadBuffer);
+    constexpr size_t jumpSize = 5;
+    const HMODULE literalCrab = GetModuleHandleW(L"LiteralCrab.asi");
+    if (literalCrab && Readable(entry, sizeof expected) && entry[0] == 0xe9 &&
+        !memcmp(entry + jumpSize, expected + jumpSize, sizeof expected - jumpSize)) {
+        uint32_t displacement;
+        memcpy(&displacement, entry + 1, sizeof displacement);
+        const auto nextInstruction = reinterpret_cast<uintptr_t>(entry + jumpSize);
+        const uintptr_t target = nextInstruction + displacement;
+        MEMORY_BASIC_INFORMATION region{};
+        if (VirtualQuery(reinterpret_cast<void*>(target), &region, sizeof region) &&
+            region.AllocationBase == literalCrab && region.State == MEM_COMMIT && region.Type == MEM_IMAGE &&
+            (region.Protect == PAGE_EXECUTE || region.Protect == PAGE_EXECUTE_READ ||
+             region.Protect == PAGE_EXECUTE_READWRITE || region.Protect == PAGE_EXECUTE_WRITECOPY)) {
+            DWORD protection;
+            if (!VirtualProtect(entry, jumpSize, PAGE_EXECUTE_READWRITE, &protection)) return nullptr;
+            // Keep LiteralCrab's handler and trampoline in the call chain.
+            displacement = reinterpret_cast<uintptr_t>(&LoadEditorLua) - nextInstruction;
+            memcpy(entry + 1, &displacement, sizeof displacement);
+            VirtualProtect(entry, jumpSize, protection, &protection);
+            FlushInstructionCache(GetCurrentProcess(), entry, jumpSize);
+            Log("Editor Lua loader chained with LiteralCrab");
+            return reinterpret_cast<LoadLua>(target);
+        }
+    }
+    return reinterpret_cast<LoadLua>(HookInline(game::kLuaLoadBuffer, (void*)&LoadEditorLua,
+                                               "Editor Lua loader", expected, mask, sizeof expected, sizeof expected));
+}
+
 constexpr uint32_t kLoadDefinitionCall = 0x125554c, kLoadDefinition = 0x124bb70;
 static void __fastcall LoadScreenDefinition(void* screen, void*, void* classRef, void* name, int player) {
     coop::Method<void>(kLoadDefinition, screen, classRef, name, player);
@@ -277,10 +309,7 @@ static void Install() {
         ++prepared;
     }
     if (prepared == sizeof patches / sizeof patches[0]) {
-        constexpr uint8_t expected[] = {0x83,0xec,0x08,0x8b,0x44,0x24,0x10};
-        constexpr uint8_t mask[] = {1,1,1,1,1,1,1};
-        loadLua = reinterpret_cast<LoadLua>(HookInline(game::kLuaLoadBuffer, (void*)&LoadEditorLua,
-                                                       "Editor Lua loader", expected, mask, sizeof expected, sizeof expected));
+        loadLua = InstallLuaLoader();
         if (loadLua) {
             for (const auto& patch : patches) {
                 memcpy(patch.address, patch.bytes, patch.size);
