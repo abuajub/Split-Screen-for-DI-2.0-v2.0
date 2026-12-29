@@ -41,12 +41,14 @@ The split-screen code is still in the PC executable. The mod activates it in mem
 
 ## Installation
 
-1. Download [SplitScreen.asi][splitscreen-download] from [release v2][release-v2] and get the Win32 `dinput8.dll` from [Ultimate ASI Loader][asi-loader].
-2. Open the game folder: in Steam, right-click *Disney Infinity 2.0 Gold Edition* → **Manage → Browse local files**.
+1. In Steam, right-click *Disney Infinity 2.0 Gold Edition* and choose **Manage → Browse local files**.
    It is the folder that contains `DisneyInfinity2.exe`
    (usually `C:\Program Files (x86)\Steam\steamapps\common\Disney Infinity 2.0 Gold Edition`).
-3. Put both files next to `DisneyInfinity2.exe`. If Ultimate ASI Loader is already installed, keep that copy. If you installed the older Split Screen loader, replace its `dinput8.dll` and remove `SplitScreen.dll` from the game folder.
+2. Download [SplitScreen.asi][splitscreen-download] from [release v2][release-v2] and place it next to `DisneyInfinity2.exe`.
+3. If you still need the loader, put the Win32 `dinput8.dll` in the same folder. [Ultimate ASI Loader][asi-loader]
 4. Launch the game from Steam and load a world.
+
+When upgrading, remove the old `SplitScreen.dll` from the game folder and replace the old Split Screen loader with the Win32 `dinput8.dll` from Ultimate ASI Loader.
 
 ### With LiteralCrab 1.0.0
 
@@ -276,12 +278,20 @@ O código de tela dividida continua no executável de PC. O mod o ativa em memó
 
 ## Instalação
 
-1. Baixe [SplitScreen.asi][splitscreen-download] da [versão v2][release-v2] e o `dinput8.dll` Win32 do [Ultimate ASI Loader][asi-loader].
-2. Abra a pasta do jogo: na Steam, clique com o botão direito em *Disney Infinity 2.0 Gold Edition* →
+1. Na Steam, clique com o botão direito em *Disney Infinity 2.0 Gold Edition* e escolha
    **Gerenciar → Ver arquivos locais**. É a pasta onde está o `DisneyInfinity2.exe`
    (normalmente `C:\Program Files (x86)\Steam\steamapps\common\Disney Infinity 2.0 Gold Edition`).
-3. Coloque os dois arquivos ao lado do `DisneyInfinity2.exe`. Se o Ultimate ASI Loader já estiver instalado, mantenha essa cópia. Se você instalou o carregador antigo do Split Screen, substitua o `dinput8.dll` dele e remova o `SplitScreen.dll` da pasta do jogo.
+2. Baixe [SplitScreen.asi][splitscreen-download] da [versão v2][release-v2] e coloque o arquivo ao lado do `DisneyInfinity2.exe`.
+3. Se o carregador ainda não estiver instalado, coloque o `dinput8.dll` Win32 na mesma pasta. [Ultimate ASI Loader][asi-loader]
 4. Abra o jogo pela Steam e carregue um mundo.
+
+Ao atualizar, remova o `SplitScreen.dll` antigo da pasta do jogo e substitua o carregador antigo do Split Screen pelo `dinput8.dll` Win32 do Ultimate ASI Loader.
+
+### Com LiteralCrab 1.0.0
+
+Siga os mesmos passos e coloque o `SplitScreen.asi` ao lado do `LiteralCrab.asi`. Mantenha os nomes dos arquivos para que o carregador inicie o LiteralCrab primeiro.
+
+Para carregar pacotes de `mods/<pasta>/mod.ini`, mantenha `[Mods] Enabled=1` em `LiteralCrab.ini`. Um pacote que substitui um script Lua compartilhado por inteiro pode sobrescrever as alterações do SplitScreen nesse script.
 
 ### Desinstalação
 
@@ -468,10 +478,12 @@ docs/                   documentação
 
 ## Установка
 
-1. Скачайте [SplitScreen.asi][splitscreen-download] из [релиза v2][release-v2] и `dinput8.dll` для Win32 со страницы [Ultimate ASI Loader][asi-loader].
-2. В Steam нажмите правой кнопкой на игру и выберите **Управление → Просмотреть локальные файлы**.
-3. Положите оба файла рядом с `DisneyInfinity2.exe`. Если Ultimate ASI Loader уже установлен, используйте его. Если остался старый загрузчик Split Screen, замените его `dinput8.dll` и уберите `SplitScreen.dll` из папки игры.
+1. В Steam нажмите правой кнопкой на игру и выберите **Управление → Просмотреть локальные файлы**.
+2. Скачайте [SplitScreen.asi][splitscreen-download] из [релиза v2][release-v2] и положите его рядом с `DisneyInfinity2.exe`.
+3. Если загрузчик ещё не установлен, скачайте `dinput8.dll` для Win32 и положите его в ту же папку. [Ultimate ASI Loader][asi-loader]
 4. Запустите игру и загрузите мир.
+
+При обновлении уберите старый `SplitScreen.dll` из папки игры и замените прежний загрузчик Split Screen на `dinput8.dll` для Win32 от Ultimate ASI Loader.
 
 ### Вместе с LiteralCrab 1.0.0
 
