@@ -41,22 +41,22 @@ The split-screen code is still in the PC executable. The mod activates it in mem
 
 ## Installation
 
-1. Download [dinput8.dll][dinput8-download] and [SplitScreen.dll][splitscreen-download] from [release v2][release-v2].
+1. Download [SplitScreen.asi][splitscreen-download] from [release v2][release-v2] and get the Win32 `dinput8.dll` from [Ultimate ASI Loader][asi-loader].
 2. Open the game folder: in Steam, right-click *Disney Infinity 2.0 Gold Edition* → **Manage → Browse local files**.
    It is the folder that contains `DisneyInfinity2.exe`
    (usually `C:\Program Files (x86)\Steam\steamapps\common\Disney Infinity 2.0 Gold Edition`).
-3. Copy both DLLs into that folder, next to `DisneyInfinity2.exe`.
+3. Put both files next to `DisneyInfinity2.exe`. If Ultimate ASI Loader is already installed, keep that copy. If you installed the older Split Screen loader, replace its `dinput8.dll` and remove `SplitScreen.dll` from the game folder.
 4. Launch the game from Steam and load a world.
 
 ### With LiteralCrab 1.0.0
 
-Build with `LOADER=asi sh build.sh` and put `build/SplitScreen.asi` beside `LiteralCrab.asi`. This setup uses the 32-bit Ultimate ASI Loader as `dinput8.dll`. Keep the filenames so the loader starts LiteralCrab first. If you previously installed `SplitScreen.dll`, move it out of the game folder.
+Use the same installation and put `SplitScreen.asi` beside `LiteralCrab.asi`. Keep the filenames so the loader starts LiteralCrab first.
 
 Keep `[Mods] Enabled=1` in `LiteralCrab.ini` to load packages from `mods/<folder>/mod.ini`. Lua patches can run together. A LiteralCrab package that completely replaces a shared Lua script can override SplitScreen's changes to that script.
 
 ### Uninstalling
 
-Delete the mod files you installed from the game folder. You can also delete `splitscreen_mod.log` (the mod's log).
+Remove `SplitScreen.asi` from the game folder. You can also delete `splitscreen_mod.log` (the mod's log).
 Your saves are never affected.
 
 ## How to play
@@ -135,7 +135,7 @@ in the stack.
 ## Troubleshooting
 
 - **Nothing happens / the mod does not seem to load**: check the filenames in the same folder as `DisneyInfinity2.exe`.
-  Release v2 uses `SplitScreen.dll` and `dinput8.dll`.
+  Check for `SplitScreen.asi` and Ultimate ASI Loader's Win32 `dinput8.dll`.
   After starting the game, a file named **`splitscreen_mod.log`** should appear there.
 - **START on the 2nd controller does not bring P2 in**: the level must be fully loaded and P1 must already have a character.
   Check that Windows recognizes the controller as an Xbox (XInput) controller.
@@ -167,7 +167,7 @@ Useful for testing and bug reports (the square in the top left corner flashes in
 
 ## How it works (summary)
 
-In release v2, `dinput8.dll` loads `SplitScreen.dll`. The mod reads controllers through XInput and installs hooks in the
+Ultimate ASI Loader loads `SplitScreen.asi`. The mod reads controllers through XInput and installs hooks in the
 executable and the game's Lua scripts to enable local split-screen.
 
 - creates player 2 through the same internal path the game uses for local players, then creates the 2nd view and the avatar;
@@ -191,13 +191,13 @@ Requires **MinGW-w64 for x86 (32-bit)**, because the game is 32-bit.
 
 ```sh
 # Linux:   sudo apt install g++-mingw-w64-i686
-LOADER=directinput sh build.sh    # creates build/dinput8.dll and build/SplitScreen.dll
+LOADER=asi sh build.sh    # creates build/SplitScreen.asi
 
 # Windows: MSYS2 -> pacman -S mingw-w64-i686-gcc, then in the "MSYS2 MINGW32" terminal:
-CXX=g++ LOADER=directinput sh build.sh
+CXX=g++ LOADER=asi sh build.sh
 ```
 
-To build the standalone XInput variant (`build/xinput9_1_0.dll`), run the same command without `LOADER=directinput`.
+To build the standalone XInput variant (`build/xinput9_1_0.dll`), run the same command without `LOADER=asi`.
 
 ## Contributing
 
@@ -276,16 +276,16 @@ O código de tela dividida continua no executável de PC. O mod o ativa em memó
 
 ## Instalação
 
-1. Baixe as duas DLLs da [versão v2][release-v2], [dinput8.dll][dinput8-download] e [SplitScreen.dll][splitscreen-download].
+1. Baixe [SplitScreen.asi][splitscreen-download] da [versão v2][release-v2] e o `dinput8.dll` Win32 do [Ultimate ASI Loader][asi-loader].
 2. Abra a pasta do jogo: na Steam, clique com o botão direito em *Disney Infinity 2.0 Gold Edition* →
    **Gerenciar → Ver arquivos locais**. É a pasta onde está o `DisneyInfinity2.exe`
    (normalmente `C:\Program Files (x86)\Steam\steamapps\common\Disney Infinity 2.0 Gold Edition`).
-3. Copie as duas DLLs para essa pasta, ao lado do `DisneyInfinity2.exe`.
+3. Coloque os dois arquivos ao lado do `DisneyInfinity2.exe`. Se o Ultimate ASI Loader já estiver instalado, mantenha essa cópia. Se você instalou o carregador antigo do Split Screen, substitua o `dinput8.dll` dele e remova o `SplitScreen.dll` da pasta do jogo.
 4. Abra o jogo pela Steam e carregue um mundo.
 
 ### Desinstalação
 
-Apague os arquivos do mod que você instalou na pasta do jogo. Opcionalmente apague também o `splitscreen_mod.log` (o log do mod).
+Remova o `SplitScreen.asi` da pasta do jogo. Você também pode apagar o `splitscreen_mod.log` (o log do mod).
 Seus saves não são afetados em nenhum momento.
 
 ## Como jogar
@@ -361,7 +361,7 @@ Sem nenhum disco marcado, **X** remove o disco destacado na faixa de baixo (se e
 ## Solução de problemas
 
 - **Nada acontece / o mod não parece carregado**: confira os nomes dos arquivos na pasta do `DisneyInfinity2.exe`.
-  A versão v2 usa `SplitScreen.dll` e `dinput8.dll`.
+  Confira se estão lá o `SplitScreen.asi` e o `dinput8.dll` Win32 do Ultimate ASI Loader.
   Depois de abrir o jogo deve aparecer o arquivo **`splitscreen_mod.log`** nessa pasta.
 - **START do 2º controle não faz o P2 entrar**: o mapa precisa estar totalmente carregado e o P1 já com boneco. Confira
   no Windows se o controle é reconhecido como controle de Xbox (XInput).
@@ -393,7 +393,7 @@ Sem nenhum disco marcado, **X** remove o disco destacado na faixa de baixo (se e
 
 ## Como funciona (resumo)
 
-Na versão v2, `dinput8.dll` carrega `SplitScreen.dll`. O mod lê os controles via XInput e instala ganchos no executável
+O Ultimate ASI Loader carrega o `SplitScreen.asi`. O mod lê os controles via XInput e instala ganchos no executável
 e nos scripts Lua do jogo para ativar a tela dividida local.
 
 - cria o jogador 2 pelo mesmo caminho interno que o jogo usa para criar jogadores locais, cria a 2ª tela e o avatar;
@@ -417,13 +417,13 @@ Requer **MinGW-w64 para x86 (32 bits)** — o jogo é 32 bits.
 
 ```sh
 # Linux:   sudo apt install g++-mingw-w64-i686
-LOADER=directinput sh build.sh    # gera build/dinput8.dll e build/SplitScreen.dll
+LOADER=asi sh build.sh    # gera build/SplitScreen.asi
 
 # Windows: MSYS2 -> pacman -S mingw-w64-i686-gcc e, no terminal "MSYS2 MINGW32":
-CXX=g++ LOADER=directinput sh build.sh
+CXX=g++ LOADER=asi sh build.sh
 ```
 
-Para compilar a variante XInput independente (`build/xinput9_1_0.dll`), execute o mesmo comando sem `LOADER=directinput`.
+Para compilar a variante XInput independente (`build/xinput9_1_0.dll`), execute o mesmo comando sem `LOADER=asi`.
 
 ## Contribuir
 
@@ -468,14 +468,14 @@ docs/                   documentação
 
 ## Установка
 
-1. Скачайте [dinput8.dll][dinput8-download] и [SplitScreen.dll][splitscreen-download] со [страницы релиза v2][release-v2].
+1. Скачайте [SplitScreen.asi][splitscreen-download] из [релиза v2][release-v2] и `dinput8.dll` для Win32 со страницы [Ultimate ASI Loader][asi-loader].
 2. В Steam нажмите правой кнопкой на игру и выберите **Управление → Просмотреть локальные файлы**.
-3. Положите обе DLL в открывшуюся папку рядом с `DisneyInfinity2.exe`.
+3. Положите оба файла рядом с `DisneyInfinity2.exe`. Если Ultimate ASI Loader уже установлен, используйте его. Если остался старый загрузчик Split Screen, замените его `dinput8.dll` и уберите `SplitScreen.dll` из папки игры.
 4. Запустите игру и загрузите мир.
 
 ### Вместе с LiteralCrab 1.0.0
 
-Соберите мод командой `LOADER=asi sh build.sh` и положите `build/SplitScreen.asi` рядом с `LiteralCrab.asi`. Для этой установки нужен 32-битный Ultimate ASI Loader в файле `dinput8.dll`. Сохраните имена файлов, чтобы загрузчик запускал LiteralCrab первым. Если ранее был установлен `SplitScreen.dll`, переместите его из папки игры.
+Выполните те же шаги и положите `SplitScreen.asi` рядом с `LiteralCrab.asi`. Сохраните имена файлов, чтобы загрузчик запускал LiteralCrab первым.
 
 Для загрузки пакетов из `mods/<папка>/mod.ini` оставьте `[Mods] Enabled=1` в `LiteralCrab.ini`. Правки Lua могут работать вместе. Если пакет LiteralCrab целиком заменяет общий Lua-скрипт, его версия может перекрыть правки SplitScreen в этом скрипте.
 
@@ -497,7 +497,7 @@ docs/                   documentação
   `splitscreen_mod.log` находится в папке игры.
 
 [release-v2]: https://github.com/abuajub/Split-Screen-for-DI-2.0-v2.0/releases/tag/v2
-[dinput8-download]: https://github.com/abuajub/Split-Screen-for-DI-2.0-v2.0/releases/download/v2/dinput8.dll
-[splitscreen-download]: https://github.com/abuajub/Split-Screen-for-DI-2.0-v2.0/releases/download/v2/SplitScreen.dll
+[asi-loader]: https://github.com/ThirteenAG/Ultimate-ASI-Loader
+[splitscreen-download]: https://github.com/abuajub/Split-Screen-for-DI-2.0-v2.0/releases/download/v2/SplitScreen.asi
 [input-config]: https://raw.githubusercontent.com/abuajub/Split-Screen-for-DI-2.0-v2.0/v2/splitscreen_input.ini
 [x360ce]: https://www.x360ce.com/#Version_3_Help
